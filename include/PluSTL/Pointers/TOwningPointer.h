@@ -126,6 +126,30 @@ namespace Plu
             return *this;
         }
 
+        // Converting move constructor (Derived -> Base). Thread-neutral like the plain move: the
+        // reference migrates, no count changes and the source becomes null.
+        template<typename U>
+        TOwningPointer(TOwningPointer<U>&& other) noexcept : control(other.control)
+        {
+            static_assert(std::is_base_of_v<T, U> || std::is_same_v<T, U> || std::is_base_of_v<U, T>,
+                "Types must be related through inheritance");
+            other.control = nullptr;
+        }
+
+        // Converting move assignment (Derived -> Base)
+        template<typename U>
+        TOwningPointer& operator=(TOwningPointer<U>&& other) noexcept
+        {
+            static_assert(std::is_base_of<T, U>::value || std::is_same<T, U>::value || std::is_base_of<U, T>::value,
+                "Types must be related through inheritance or be the same type");
+            // Taken out of the source first: releasing the old target may destroy the source.
+            ControlBlockBase* moved = other.control;
+            other.control = nullptr;
+            Release();
+            control = moved;
+            return *this;
+        }
+
         // Raw pointer assignment
         TOwningPointer& operator=(T* ptr)
         {
@@ -186,6 +210,13 @@ namespace Plu
         [[nodiscard]] int GetOwningCount() const
         {
             return control ? control->strongCount.load(std::memory_order_relaxed) : 0;
+        }
+
+        // Whether the calling thread may copy, dereference or release this pointer. Always true
+        // for a null pointer and in a build without the thread checks.
+        [[nodiscard]] bool IsOwnedByCurrentThread() const
+        {
+            return control == nullptr || control->IsOwnedByCurrentThread();
         }
 
         // Number of live TUsePointers (weakCount minus the owners' collective reference).

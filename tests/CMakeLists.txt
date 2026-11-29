@@ -12,6 +12,7 @@ add_executable(PluSTLTests
         Test_Hashers.cpp
         Test_Queue.cpp
         Test_MoveOnlyFunction.cpp
+        Test_ThreadObjectCreation.cpp
         Test_ConcurrentHashMap.cpp
         Test_ConcurrentHashSet.cpp
         Test_ConcurrentQueue.cpp

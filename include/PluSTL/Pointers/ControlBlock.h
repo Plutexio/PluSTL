@@ -3,15 +3,17 @@
 #include <thread>
 #include <cassert>
 
+#include "PluSTL/Pointers/ThreadOwnerToken.h"
+
 // Thread-affinity check (MT): a TOwningPointer (strong ownership) may only be copied,
-// dereferenced or released on the thread that created the object. Other threads observe the
-// object through TUsePointer (read-only). The owning thread is captured in ControlBlockBase
-// at construction. Debug-only — compiles away in release, and can be force-disabled with
-// PLU_DISABLE_PTR_THREAD_CHECKS. See TOwningPointer / Casts for the call sites.
-#if !defined(NDEBUG) && !defined(PLU_DISABLE_PTR_THREAD_CHECKS)
+// dereferenced or released on the thread that owns the object: the one that created it, or the
+// target thread of the ThreadCreationLock it was created under, once that lock has ended. Other
+// threads observe the object through TUsePointer (read-only). Debug-only — compiles away in
+// release, and can be force-disabled with PLU_DISABLE_PTR_THREAD_CHECKS. See TOwningPointer /
+// Casts for the call sites.
+#if PLU_PTR_THREAD_CHECKS
     #define PLU_PTR_ASSERT_OWNER(controlPtr)                                                  \
-        assert(((controlPtr) == nullptr ||                                                    \
-                std::this_thread::get_id() == (controlPtr)->owningThread) &&                  \
+        assert(((controlPtr) == nullptr || (controlPtr)->IsOwnedByCurrentThread()) &&         \
             "TOwningPointer used off its owning thread (observe from other threads via TUsePointer)")
 #else
     #define PLU_PTR_ASSERT_OWNER(controlPtr) ((void)0)
@@ -43,13 +45,26 @@ namespace Plu
         // never deletes the object.
         bool externallyOwned = false;
 
-        // Thread that created (and therefore owns) this object. Captured here at control-block
-        // construction, i.e. on whichever thread first wrapped the raw pointer. Read only by the
-        // PLU_PTR_ASSERT_OWNER debug check; no migration support yet (owner is fixed for life).
-        std::thread::id owningThread = std::this_thread::get_id();
+        // Names the thread that owns this object. Taken at control-block construction, i.e. on
+        // whichever thread first wrapped the raw pointer: that thread's default token, or the
+        // token of the ThreadCreationLock open on it, whose owner changes when the lock ends.
+        // Null (unchecked) in a build without the checks. Read only by the debug check.
+        ThreadOwnerToken* ownerToken = AcquireCurrentThreadOwnerToken();
 
         explicit ControlBlockBase(void* ptr) : ptr(ptr) {}
-        virtual ~ControlBlockBase() = default;
+        ControlBlockBase(const ControlBlockBase&) = delete;
+        ControlBlockBase& operator=(const ControlBlockBase&) = delete;
+        virtual ~ControlBlockBase()
+        {
+            if (ownerToken) ownerToken->Release();
+        }
+
+        // True for a block without a token: null means "unchecked".
+        [[nodiscard]] bool IsOwnedByCurrentThread() const
+        {
+            return ownerToken == nullptr ||
+                ownerToken->Owner.load(std::memory_order_acquire) == std::this_thread::get_id();
+        }
     };
 
     template<typename T>

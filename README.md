@@ -19,16 +19,33 @@ and is now a standalone library with no dependencies beyond the C++ standard lib
 | `Hashers/Default.h`, `Hashers/String.h` | `DefaultHash<T>`, `HashCombine` — the hasher every container uses by default |
 | `Allocators/Default.h` | `DefaultAllocator<T>` and the `Rebind` machinery the containers allocate through |
 | `Pointers/TOwningPointer.h`, `Pointers/TUsePointer.h`, `Pointers/Casts.h` | `TOwningPointer<T>` (strong, `std::shared_ptr`-like) and `TUsePointer<T>` (weak observer), `DynamicCast` / `StaticCast` |
+| `Pointers/ThreadOwnerToken.h` | `ThreadOwnerToken` — names the thread that owns a group of objects, and the per-thread slot new objects take theirs from |
+| `Pointers/ThreadObjectCreation.h` | `ThreadObjectCreationContext`, `ThreadCreationLock`, `CreateOwningForThread<T>` — build owned objects on a worker and hand them all to another thread at once |
 | `Random/Random.h` | `PluRandom` — thread-local random number helpers |
 | `Concurrent/*.h` | `ConcurrentHashMap`, `ConcurrentHashSet`, `ConcurrentQueue`, `ConcurrentRingQueue`, `ConcurrentArray`, `ConcurrentString`, `SpinLock` |
-| `PluSTL_FWD.h` | Everything above except `Concurrent/` — a convenient precompiled-header candidate |
+| `PluSTL_FWD.h` | Everything above except `Concurrent/` and `Pointers/ThreadObjectCreation.h` — a convenient precompiled-header candidate |
 
 Everything lives in namespace `Plu`; `DynamicArray` and `DefaultAllocator` are also exported
 to the global namespace.
 
 `TOwningPointer` checks thread affinity in debug builds: an owning pointer may only be copied,
-dereferenced or released on the thread that created the object (observe it from other threads
-through `TUsePointer`). Define `PLU_DISABLE_PTR_THREAD_CHECKS` to turn the check off.
+dereferenced or released on the thread that owns the object (observe it from other threads
+through `TUsePointer`; moving the pointer is fine anywhere). The owner is the thread that created
+the object, unless it was created under a `ThreadCreationLock`: everything created while the lock
+is open passes to the lock's target thread when it ends.
+
+```cpp
+const Plu::ThreadObjectCreationContext context(targetThreadId);
+Plu::ThreadCreationLock lock(context);                // this thread owns what it creates now
+Plu::TOwningPointer<Mesh> mesh = Plu::CreateOwningForThread<Mesh>(lock);
+Load(*mesh);                                          // a throw destroys the mesh, then ends the lock
+lock.Release();                                       // ownership passes to the target
+queue.PushBack(std::move(mesh));
+```
+
+Define `PLU_DISABLE_PTR_THREAD_CHECKS` to turn the check off. A program made of several shared
+libraries defines `PLUSTL_EXTERNAL_OWNER_TOKEN` in all of them and `CurrentThreadOwnerTokenSlot` in
+exactly one, built with `PLUSTL_OWNER_TOKEN_EXPORTS` — see `Pointers/ThreadOwnerToken.h`.
 
 ## Using it
 

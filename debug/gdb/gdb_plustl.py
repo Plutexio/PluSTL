@@ -150,7 +150,7 @@ class BasicPathPrinter:
 # =============================================================================
 # Plu::TOwningPointer<T> / Plu::TUsePointer<T>
 #   field control (ControlBlockBase*); ControlBlockBase{ ptr (void*),
-#   strongCount (atomic<int>), weakCount (atomic<int>), externallyOwned, owningThread }
+#   strongCount (atomic<int>), weakCount (atomic<int>), externallyOwned, ownerToken }
 #   Live TUsePointers = weakCount - 1 (the owners' collective ref) when strong > 0.
 # =============================================================================
 class _ControlPointerPrinter:
