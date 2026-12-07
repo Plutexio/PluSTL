@@ -11,9 +11,13 @@
 #include "PluSTL/Allocators/Default.h"
 #include "PluSTL/Array/Array.h"
 #include "PluSTL/HashMap/HashMap.h"
+#include "PluSTL/HashSet/HashSet.h"
 #include "PluSTL/Hashers/Default.h"
 #include "PluSTL/Hashers/String.h"
 #include "PluSTL/Path/Path.h"
+#include "PluSTL/Pointers/Casts.h"
+#include "PluSTL/Pointers/TOwningPointer.h"
+#include "PluSTL/Pointers/TUsePointer.h"
 #include "PluSTL/String/String.h"
 
 #include <cstdint>
@@ -244,6 +248,47 @@ PLU_TEST(Hashers_PointersHashByAddress)
     map.Insert(&a, 1);
     map.Insert(&b, 2);
     PLU_CHECK_EQ(*map.Find(&a), 1);
+}
+
+PLU_TEST(Hashers_UsePointersHashByControlBlock)
+{
+    Plu::TOwningPointer<int> first = Plu::CreateOwning<int>(1);
+    Plu::TOwningPointer<int> second = Plu::CreateOwning<int>(1);
+    Plu::TUsePointer<int> firstUse = first;
+    Plu::TUsePointer<int> firstUseCopy = firstUse;
+    Plu::TUsePointer<int> secondUse = second;
+
+    Plu::DefaultHash<Plu::TUsePointer<int>> hasher;
+    PLU_CHECK_EQ(hasher(firstUse), hasher(firstUseCopy));
+    PLU_CHECK(hasher(firstUse) != hasher(secondUse));
+    PLU_CHECK_EQ(hasher(Plu::TUsePointer<int>{}), hasher(Plu::TUsePointer<int>{nullptr}));
+
+    const std::size_t beforeExpiry = hasher(secondUse);
+    second = nullptr;
+    PLU_CHECK(!secondUse.IsValid());
+    PLU_CHECK_EQ(hasher(secondUse), beforeExpiry);
+
+    Plu::HashMap<Plu::TUsePointer<int>, int> map;
+    map.Insert(firstUse, 7);
+    PLU_CHECK_EQ(*map.Find(firstUseCopy), 7);
+
+    Plu::HashSet<Plu::TUsePointer<int>> set;
+    set.Insert(firstUse);
+    set.Insert(firstUseCopy);
+    PLU_CHECK_EQ(set.Size(), std::size_t{1});
+}
+
+PLU_TEST(Hashers_UsePointersHashAlikeAcrossCasts)
+{
+    struct Base { virtual ~Base() = default; };
+    struct Derived : Base {};
+
+    Plu::TOwningPointer<Derived> owner = Plu::CreateOwning<Derived>();
+    Plu::TUsePointer<Derived> asDerived = owner;
+    Plu::TUsePointer<Base> asBase = owner;
+
+    PLU_CHECK_EQ(Plu::DefaultHash<Plu::TUsePointer<Base>>{}(asBase),
+                 Plu::DefaultHash<Plu::TUsePointer<Derived>>{}(asDerived));
 }
 
 // ============================================================================

@@ -11,6 +11,7 @@
 //Hashers
 #include "PluSTL/Hashers/Default.h"
 #include "PluSTL/Hashers/String.h"
+#include "PluSTL/Hashers/Pointers.h"
 
 //Random
 #include "PluSTL/Random/Random.h"

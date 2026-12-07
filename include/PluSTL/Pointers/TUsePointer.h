@@ -9,7 +9,10 @@ namespace Plu
 
     template<typename T>
     struct ControlBlock;
-    
+
+    template<typename T>
+    struct DefaultHash;
+
     template<typename T>
     class TUsePointer
     {
@@ -17,6 +20,9 @@ namespace Plu
 
         template<typename U>
         friend class TUsePointer;
+
+        template<typename U>
+        friend struct DefaultHash;
 
         // Friend functions for the casts
         template<typename To, typename From>
@@ -201,34 +207,22 @@ namespace Plu
 
         [[nodiscard]] bool operator==(const TUsePointer& other) const
         {
-            return GetRaw() == other.GetRaw();
+            return control == other.control;
         }
 
         [[nodiscard]] bool operator!=(const TUsePointer& other) const
         {
-            return GetRaw() != other.GetRaw();
+            return control != other.control;
         }
 
-        [[nodiscard]] bool operator==(const std::nullptr_t other) const
+        [[nodiscard]] bool operator==(std::nullptr_t) const
         {
-            if (!control)
-            {
-                return true;
-            }
-            return GetRaw() == nullptr;
+            return !IsValid();
         }
 
-        [[nodiscard]] bool operator!=(const std::nullptr_t other) const
+        [[nodiscard]] bool operator!=(std::nullptr_t) const
         {
-            if (!control)
-            {
-                return false;
-            }
-            if (control->strongCount.load(std::memory_order_acquire) == 0)
-            {
-                return false;
-            }
-            return GetRaw() != nullptr;
+            return IsValid();
         }
 
         // Diagnostics
@@ -259,3 +253,5 @@ namespace Plu
         }
     };
 }
+
+#include "PluSTL/Hashers/Pointers.h"
