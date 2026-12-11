@@ -98,9 +98,6 @@ class BasicStringPrinter:
         except Exception as e:
             return f'"<error: {e}>"'
 
-    def display_hint(self):
-        return 'string'
-
 
 def build_pretty_printer():
     """Builds the pretty printer object to register with GDB"""
