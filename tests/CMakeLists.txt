@@ -10,6 +10,7 @@ add_executable(PluSTLTests
         Test_HashMap.cpp
         Test_HashSet.cpp
         Test_Hashers.cpp
+        Test_Path.cpp
         Test_Queue.cpp
         Test_MoveOnlyFunction.cpp
         Test_ThreadObjectCreation.cpp

@@ -93,6 +93,33 @@ namespace Plu
             return StringType::Npos;
         }
 
+        static bool IsCurrentDirectoryComponent(const StringType& component) noexcept {
+            return component.Length() == 1 && component[0] == GetDot();
+        }
+
+        static bool IsParentDirectoryComponent(const StringType& component) noexcept {
+            return component.Length() == 2 && component[0] == GetDot() && component[1] == GetDot();
+        }
+
+        SizeType FindLastComponentStart(SizeType rootLength) const noexcept {
+            SizeType lastSeparator = FindLastSeparator();
+            if (lastSeparator == StringType::Npos || lastSeparator < rootLength) {
+                return rootLength;
+            }
+            return lastSeparator + 1;
+        }
+
+        bool HasPoppableComponent(SizeType rootLength) const noexcept {
+            if (mPath.Length() <= rootLength) return false;
+            return !IsParentDirectoryComponent(mPath.Substring(FindLastComponentStart(rootLength)));
+        }
+
+        void PopLastComponent(SizeType rootLength) noexcept {
+            SizeType componentStart = FindLastComponentStart(rootLength);
+            SizeType cutPosition = componentStart > rootLength ? componentStart - 1 : rootLength;
+            mPath.Remove(cutPosition);
+        }
+
     public:
         // =========================================================================
         // CONSTRUCTORS
@@ -363,46 +390,52 @@ namespace Plu
         // PATH NORMALIZATION
         // =========================================================================
 
-        // Normalize path (resolve . and .., remove redundant separators)
         [[nodiscard]] BasicPath GetNormalized() const noexcept {
             if (mPath.IsEmpty()) return BasicPath();
 
+            const StringType rootName = GetRootName();
+            const bool hasRootDirectory = !GetRootDirectory().IsEmpty();
+
             BasicPath result;
-            StringType component;
-            bool isAbsolute = IsAbsolute();
+            result.mPath = rootName;
+            if (hasRootDirectory) {
+                result.mPath += PreferredSeparator;
+            }
+            const SizeType rootLength = result.mPath.Length();
 
-            // Start with root if absolute
-            if (isAbsolute) {
-                #ifdef _WIN32
-                    if (mPath.Length() >= 2 && mPath[1] == GetColon()) {
-                        result.mPath = mPath.Substring(0, 2); // "C:"
-                        CharT sep[2] = {PreferredSeparator, CharT{0}};
-                        result.mPath += sep;
-                    } else if (IsSeparator(mPath[0])) {
-                        CharT sep[2] = {PreferredSeparator, CharT{0}};
-                        result.mPath = StringType(sep);
+            SizeType componentStart = rootName.Length();
+            while (componentStart < mPath.Length()) {
+                if (IsSeparator(mPath[componentStart])) {
+                    ++componentStart;
+                    continue;
+                }
+
+                SizeType componentEnd = componentStart;
+                while (componentEnd < mPath.Length() && !IsSeparator(mPath[componentEnd])) {
+                    ++componentEnd;
+                }
+                const StringType component = mPath.Substring(componentStart, componentEnd - componentStart);
+                componentStart = componentEnd;
+
+                if (IsCurrentDirectoryComponent(component)) continue;
+
+                if (IsParentDirectoryComponent(component)) {
+                    if (result.HasPoppableComponent(rootLength)) {
+                        result.PopLastComponent(rootLength);
+                        continue;
                     }
-                #else
-                    CharT sep[2] = {PreferredSeparator, CharT{0}};
-                    result.mPath = StringType(sep);
-                #endif
+                    if (hasRootDirectory) continue;
+                }
+
+                if (result.mPath.Length() > rootLength) {
+                    result.mPath += PreferredSeparator;
+                }
+                result.mPath += component;
             }
 
-            // Split path and process components
-            SizeType start = 0;
-            if (isAbsolute) {
-                #ifdef _WIN32
-                    start = (mPath.Length() >= 3 && mPath[1] == GetColon()) ? 3 : 1;
-                #else
-                    start = 1;
-                #endif
+            if (result.mPath.IsEmpty()) {
+                result.mPath += GetDot();
             }
-
-            // Simple normalization - just copy path
-            // (Full .. resolution would require tracking directory stack)
-            result.mPath = mPath;
-            result.RemoveTrailingSeparators();
-
             return result;
         }
 
