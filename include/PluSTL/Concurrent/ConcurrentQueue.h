@@ -57,6 +57,14 @@ namespace Plu
         ConcurrentQueue(ConcurrentQueue&&) = delete;
         ConcurrentQueue& operator=(ConcurrentQueue&&) = delete;
 
+        ConcurrentQueue& operator=(std::initializer_list<T> init)
+        {
+            std::lock_guard<std::mutex> guard(mMutex);
+            mBuffer = init;
+            mSize.store(mBuffer.Size(), std::memory_order_relaxed);
+            return *this;
+        }
+
         void PushBack(const T& value)
         {
             std::lock_guard<std::mutex> guard(mMutex);

@@ -255,3 +255,22 @@ PLU_TEST(Queue_DestroysEveryElementItStillHolds)
     }
     PLU_CHECK_EQ(Counted::LiveCount(), 0);
 }
+
+PLU_TEST(Queue_AssignInitializerList)
+{
+    Plu::Queue<Plu::String> queue = {"a", "b", "c", "d"};
+    Plu::String popped;
+    PLU_CHECK(queue.TryPopFront(popped));
+    queue.PushBack("e");
+    const std::size_t capacity = queue.Capacity();
+
+    queue = {"x", "y", "z"};
+    PLU_CHECK_EQ(queue.Size(), std::size_t{3});
+    PLU_CHECK(queue[0] == "x");
+    PLU_CHECK(queue[1] == "y");
+    PLU_CHECK(queue[2] == "z");
+    PLU_CHECK_EQ(queue.Capacity(), capacity);
+
+    queue = {};
+    PLU_CHECK(queue.IsEmpty());
+}

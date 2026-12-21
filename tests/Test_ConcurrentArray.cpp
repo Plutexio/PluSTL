@@ -326,3 +326,21 @@ PLU_TEST(ConcurrentArray_InitializerList)
         PLU_CHECK_EQ(value, static_cast<int>((i + 1) * 10));
     }
 }
+
+PLU_TEST(ConcurrentArray_AssignInitializerList)
+{
+    Plu::ConcurrentArray<Plu::String, 2> array = {"a", "b", "c"};
+
+    array = {"x", "y"};
+    PLU_CHECK_EQ(array.Size(), std::size_t{2});
+
+    Plu::String value;
+    PLU_CHECK(array.Get(0, value));
+    PLU_CHECK(value == "x");
+    PLU_CHECK(array.Get(1, value));
+    PLU_CHECK(value == "y");
+    PLU_CHECK_FALSE(array.Get(2, value));
+
+    array = {};
+    PLU_CHECK(array.IsEmpty());
+}

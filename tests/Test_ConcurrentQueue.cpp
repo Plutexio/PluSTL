@@ -389,3 +389,20 @@ PLU_TEST(ConcurrentQueue_InitializerList)
     PLU_CHECK_EQ(drained[1], 1);
     PLU_CHECK_EQ(drained[2], 2);
 }
+
+PLU_TEST(ConcurrentQueue_AssignInitializerList)
+{
+    Plu::ConcurrentQueue<int> queue = {1, 2, 3};
+
+    queue = {7, 8};
+    PLU_CHECK_EQ(queue.Size(), std::size_t{2});
+
+    Plu::Queue<int> drained;
+    queue.Drain(drained);
+    PLU_CHECK_EQ(drained.Size(), std::size_t{2});
+    PLU_CHECK_EQ(drained[0], 7);
+    PLU_CHECK_EQ(drained[1], 8);
+
+    queue = {};
+    PLU_CHECK(queue.IsEmpty());
+}

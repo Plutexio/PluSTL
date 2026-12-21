@@ -284,3 +284,22 @@ PLU_TEST(DynamicArray_SwapExchangesContents)
     PLU_CHECK_EQ(a[0], 2);
     PLU_CHECK_EQ(b[0], 1);
 }
+
+PLU_TEST(DynamicArray_AssignInitializerList)
+{
+    Plu::DynamicArray<Plu::String> array = {"a", "b", "c", "d"};
+    const Plu::String* storage = array.Data();
+
+    array = {"x", "y"};
+    PLU_CHECK_EQ(array.Size(), std::size_t{2});
+    PLU_CHECK(array[0] == "x");
+    PLU_CHECK(array[1] == "y");
+    PLU_CHECK(array.Data() == storage);
+
+    array = {"1", "2", "3", "4", "5", "6", "7", "8"};
+    PLU_CHECK_EQ(array.Size(), std::size_t{8});
+    PLU_CHECK(array[7] == "8");
+
+    array = {};
+    PLU_CHECK(array.IsEmpty());
+}

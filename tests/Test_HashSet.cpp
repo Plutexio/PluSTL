@@ -217,3 +217,17 @@ PLU_TEST(HashSet_InitializerList)
     for (int i = 1; i <= 20; ++i)
         PLU_CHECK(large.Contains(i));
 }
+
+PLU_TEST(HashSet_AssignInitializerList)
+{
+    Plu::HashSet<Plu::String> set = {"alpha", "beta"};
+
+    set = {"gamma", "delta", "gamma"};
+    PLU_CHECK_EQ(set.Size(), std::size_t{2});
+    PLU_CHECK_FALSE(set.Contains("alpha"));
+    PLU_CHECK(set.Contains("gamma"));
+    PLU_CHECK(set.Contains("delta"));
+
+    set = {};
+    PLU_CHECK(set.IsEmpty());
+}

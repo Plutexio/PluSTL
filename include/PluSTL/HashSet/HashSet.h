@@ -254,6 +254,15 @@ namespace Plu
             return *this;
         }
 
+        HashSet& operator=(std::initializer_list<T> init) noexcept {
+            Clear();
+            Reserve(static_cast<std::size_t>(static_cast<float>(init.size()) / kMaxLoadFactor) + 1);
+            for (const T& value : init) {
+                Insert(value);
+            }
+            return *this;
+        }
+
         // Move assignment
         HashSet& operator=(HashSet&& other) noexcept {
             if (this != &other) {

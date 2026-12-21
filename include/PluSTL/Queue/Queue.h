@@ -161,6 +161,14 @@ namespace Plu
             return *this;
         }
 
+        Queue& operator=(std::initializer_list<T> init)
+        {
+            Clear();
+            Reserve(init.size());
+            for (const T& item : init) PushBack(item);
+            return *this;
+        }
+
         Queue& operator=(Queue&& other) noexcept
         {
             if (this != &other)

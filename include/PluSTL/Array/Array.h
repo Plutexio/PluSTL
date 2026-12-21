@@ -86,6 +86,12 @@ public:
         return *this;
     }
 
+    DynamicArray& operator=(std::initializer_list<T> init) {
+        Clear();
+        Append(init);
+        return *this;
+    }
+
     // Move assignment
     DynamicArray& operator=(DynamicArray&& other) noexcept {
         if (this != &other) {

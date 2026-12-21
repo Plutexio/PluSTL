@@ -364,6 +364,15 @@ namespace Plu
             return *this;
         }
 
+        HashMap& operator=(std::initializer_list<ValueType> init)
+        {
+            Clear();
+            Reserve(init.size());
+            for (const ValueType& entry : init)
+                Insert(entry.first, entry.second);
+            return *this;
+        }
+
         HashMap& operator=(HashMap&& other) noexcept
         {
             if (this != &other)

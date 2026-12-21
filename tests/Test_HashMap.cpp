@@ -373,3 +373,19 @@ PLU_TEST(HashMap_InitializerList)
     const std::size_t bucketsAfterConstruction = reserved.BucketCount();
     PLU_CHECK(static_cast<float>(reserved.Size()) <= static_cast<float>(bucketsAfterConstruction) * reserved.MaxLoadFactor());
 }
+
+PLU_TEST(HashMap_AssignInitializerList)
+{
+    Plu::HashMap<int, Plu::String> map = {{1, "one"}, {2, "two"}, {3, "three"}};
+    const std::size_t buckets = map.BucketCount();
+
+    map = {{4, "four"}, {5, "five"}, {4, "vier"}};
+    PLU_CHECK_EQ(map.Size(), std::size_t{2});
+    PLU_CHECK_FALSE(map.Contains(1));
+    PLU_CHECK(map.Find(4) && *map.Find(4) == "four");
+    PLU_CHECK(map.Find(5) && *map.Find(5) == "five");
+    PLU_CHECK_EQ(map.BucketCount(), buckets);
+
+    map = {};
+    PLU_CHECK(map.IsEmpty());
+}

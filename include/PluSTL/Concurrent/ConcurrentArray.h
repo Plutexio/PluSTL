@@ -84,6 +84,15 @@ namespace Plu
         ConcurrentArray(ConcurrentArray&&) = delete;
         ConcurrentArray& operator=(ConcurrentArray&&) = delete;
 
+        ConcurrentArray& operator=(std::initializer_list<T> init)
+        {
+            Clear();
+            Reserve(init.size());
+            for (const T& value : init)
+                PushBack(value);
+            return *this;
+        }
+
         // ====================================================================
         // WRITES
         // ====================================================================
