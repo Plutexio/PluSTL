@@ -6,6 +6,7 @@
 #define PLUSTL_CONCURRENTHASHSET_H
 
 #include <cstddef>
+#include <initializer_list>
 
 #include "PluSTL/Hashers/Default.h"
 #include "PluSTL/Array/Array.h"
@@ -58,6 +59,13 @@ namespace Plu
 
         ConcurrentHashSet() = default;
         explicit ConcurrentHashSet(SizeType initialBucketCount) : Base(initialBucketCount) {}
+
+        ConcurrentHashSet(std::initializer_list<T> init)
+        {
+            Reserve(init.size());
+            for (const T& value : init)
+                Insert(value);
+        }
 
         // ====================================================================
         // SHARED WITH HashSet — identical names, identical meaning

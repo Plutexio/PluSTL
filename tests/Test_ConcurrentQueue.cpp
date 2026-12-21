@@ -376,3 +376,16 @@ PLU_TEST(ConcurrentRingQueue_Stress_MovePayload)
 
     PLU_CHECK_EQ(mismatches.load(), 0);
 }
+
+PLU_TEST(ConcurrentQueue_InitializerList)
+{
+    Plu::ConcurrentQueue<int> queue = {3, 1, 2};
+    PLU_CHECK_EQ(queue.Size(), std::size_t{3});
+
+    Plu::Queue<int> drained;
+    queue.Drain(drained);
+    PLU_CHECK_EQ(drained.Size(), std::size_t{3});
+    PLU_CHECK_EQ(drained[0], 3);
+    PLU_CHECK_EQ(drained[1], 1);
+    PLU_CHECK_EQ(drained[2], 2);
+}

@@ -273,3 +273,11 @@ PLU_TEST(ConcurrentHashSet_Stress_MixedInsertRemoveContains)
     set.ForEach([&counted](const std::uint64_t&) { ++counted; });
     PLU_CHECK_EQ(set.Size(), counted);
 }
+
+PLU_TEST(ConcurrentHashSet_InitializerList)
+{
+    Plu::ConcurrentHashSet<Plu::String> set = {"alpha", "beta", "alpha"};
+    PLU_CHECK_EQ(set.Size(), std::size_t{2});
+    PLU_CHECK(set.Contains("alpha"));
+    PLU_CHECK(set.Contains("beta"));
+}

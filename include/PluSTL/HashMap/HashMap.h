@@ -7,6 +7,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <initializer_list>
 #include <tuple>
 #include <type_traits>
 #include <utility>
@@ -310,6 +311,13 @@ namespace Plu
         explicit HashMap(SizeType initialBucketCount)
         {
             ReallocateBuckets(NextPowerOfTwo(initialBucketCount));
+        }
+
+        HashMap(std::initializer_list<ValueType> init)
+        {
+            Reserve(init.size());
+            for (const ValueType& entry : init)
+                Insert(entry.first, entry.second);
         }
 
         ~HashMap() noexcept

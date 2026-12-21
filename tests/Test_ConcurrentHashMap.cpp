@@ -406,3 +406,15 @@ PLU_TEST(ConcurrentHashMap_Stress_MixedInsertRemove)
     map.ForEach([&counted](const int&, const int&) { ++counted; });
     PLU_CHECK_EQ(map.Size(), counted);
 }
+
+PLU_TEST(ConcurrentHashMap_InitializerList)
+{
+    Plu::ConcurrentHashMap<int, Plu::String> map = {{1, "one"}, {2, "two"}, {1, "uno"}};
+    PLU_CHECK_EQ(map.Size(), std::size_t{2});
+
+    Plu::String value;
+    PLU_CHECK(map.Find(1, value));
+    PLU_CHECK(value == "one");
+    PLU_CHECK(map.Find(2, value));
+    PLU_CHECK(value == "two");
+}

@@ -8,6 +8,7 @@
 #include <atomic>
 #include <cassert>
 #include <cstddef>
+#include <initializer_list>
 #include <mutex>
 #include <new>
 #include <type_traits>
@@ -68,6 +69,13 @@ namespace Plu
         static constexpr SizeType InvalidIndex = static_cast<SizeType>(-1);
 
         ConcurrentArray() = default;
+
+        ConcurrentArray(std::initializer_list<T> init)
+        {
+            Reserve(init.size());
+            for (const T& value : init)
+                PushBack(value);
+        }
 
         ~ConcurrentArray() { Clear(); }
 

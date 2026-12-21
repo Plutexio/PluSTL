@@ -353,3 +353,23 @@ PLU_TEST(HashMap_StringKeysHashByContent)
     map.Insert(longKey, 3);
     PLU_CHECK_EQ(*map.Find(Plu::String("a-key-well-past-any-small-string-optimization-buffer-limit")), 3);
 }
+
+PLU_TEST(HashMap_InitializerList)
+{
+    const Plu::HashMap<int, Plu::String> map = {{1, "one"}, {2, "two"}, {3, "three"}};
+    PLU_CHECK_EQ(map.Size(), std::size_t{3});
+    PLU_CHECK(map.Find(1) && *map.Find(1) == "one");
+    PLU_CHECK(map.Find(2) && *map.Find(2) == "two");
+    PLU_CHECK(map.Find(3) && *map.Find(3) == "three");
+
+    const Plu::HashMap<int, int> duplicates = {{7, 1}, {7, 2}};
+    PLU_CHECK_EQ(duplicates.Size(), std::size_t{1});
+    PLU_CHECK(duplicates.Find(7) && *duplicates.Find(7) == 1);
+
+    const Plu::HashMap<int, int> empty = {};
+    PLU_CHECK(empty.IsEmpty());
+
+    Plu::HashMap<int, int> reserved = {{1, 1}, {2, 2}, {3, 3}, {4, 4}, {5, 5}, {6, 6}, {7, 7}, {8, 8}, {9, 9}};
+    const std::size_t bucketsAfterConstruction = reserved.BucketCount();
+    PLU_CHECK(static_cast<float>(reserved.Size()) <= static_cast<float>(bucketsAfterConstruction) * reserved.MaxLoadFactor());
+}

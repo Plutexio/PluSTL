@@ -7,6 +7,7 @@
 
 #include <atomic>
 #include <cstddef>
+#include <initializer_list>
 #include <mutex>
 #include <utility>
 
@@ -48,6 +49,8 @@ namespace Plu
         using SizeType = std::size_t;
 
         ConcurrentQueue() = default;
+
+        ConcurrentQueue(std::initializer_list<T> init) : mBuffer(init), mSize(mBuffer.Size()) {}
 
         ConcurrentQueue(const ConcurrentQueue&) = delete;
         ConcurrentQueue& operator=(const ConcurrentQueue&) = delete;

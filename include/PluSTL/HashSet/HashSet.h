@@ -6,6 +6,7 @@
 #define PLUENGINE_HASHSET_H
 
 #include <cstddef>
+#include <initializer_list>
 #include <iterator>
 #include <type_traits>
 #include <utility>
@@ -190,6 +191,17 @@ namespace Plu
             , mSize(0)
             , mDeletedCount(0) {
             Reserve(initialCapacity);
+        }
+
+        HashSet(std::initializer_list<T> init) noexcept
+            : mSlots(nullptr)
+            , mCapacity(0)
+            , mSize(0)
+            , mDeletedCount(0) {
+            Reserve(static_cast<std::size_t>(static_cast<float>(init.size()) / kMaxLoadFactor) + 1);
+            for (const T& value : init) {
+                Insert(value);
+            }
         }
 
         ~HashSet() noexcept {

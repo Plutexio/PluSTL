@@ -312,3 +312,17 @@ PLU_TEST(ConcurrentArray_Stress_VisitOnDisjointIndices)
     });
     PLU_CHECK(allWritten);
 }
+
+PLU_TEST(ConcurrentArray_InitializerList)
+{
+    Plu::ConcurrentArray<int, 2> array = {10, 20, 30, 40, 50};
+    PLU_CHECK_EQ(array.Size(), std::size_t{5});
+    PLU_CHECK(array.Capacity() >= std::size_t{5});
+
+    int value = 0;
+    for (std::size_t i = 0; i < 5; ++i)
+    {
+        PLU_CHECK(array.Get(i, value));
+        PLU_CHECK_EQ(value, static_cast<int>((i + 1) * 10));
+    }
+}

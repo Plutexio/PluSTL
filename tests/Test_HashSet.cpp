@@ -199,3 +199,21 @@ PLU_TEST(HashSet_StringElements)
     PLU_CHECK_FALSE(set.Insert(Plu::String("alpha")));
     PLU_CHECK_EQ(set.Size(), std::size_t{2});
 }
+
+PLU_TEST(HashSet_InitializerList)
+{
+    const Plu::HashSet<Plu::String> set = {"alpha", "beta", "gamma"};
+    PLU_CHECK_EQ(set.Size(), std::size_t{3});
+    PLU_CHECK(set.Contains("alpha"));
+    PLU_CHECK(set.Contains("beta"));
+    PLU_CHECK(set.Contains("gamma"));
+    PLU_CHECK_FALSE(set.Contains("delta"));
+
+    const Plu::HashSet<int> duplicates = {4, 4, 5};
+    PLU_CHECK_EQ(duplicates.Size(), std::size_t{2});
+
+    Plu::HashSet<int> large = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20};
+    PLU_CHECK_EQ(large.Size(), std::size_t{20});
+    for (int i = 1; i <= 20; ++i)
+        PLU_CHECK(large.Contains(i));
+}

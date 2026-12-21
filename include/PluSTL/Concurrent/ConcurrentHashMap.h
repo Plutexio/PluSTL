@@ -6,6 +6,8 @@
 #define PLUSTL_CONCURRENTHASHMAP_H
 
 #include <cstddef>
+#include <initializer_list>
+#include <utility>
 
 #include "PluSTL/Hashers/Default.h"
 #include "PluSTL/HashMap/HashMap.h"
@@ -60,6 +62,13 @@ namespace Plu
 
         ConcurrentHashMap() = default;
         explicit ConcurrentHashMap(SizeType initialBucketCount) : Base(initialBucketCount) {}
+
+        ConcurrentHashMap(std::initializer_list<std::pair<TKey, TValue>> init)
+        {
+            Reserve(init.size());
+            for (const std::pair<TKey, TValue>& entry : init)
+                Insert(entry.first, entry.second);
+        }
 
         // ====================================================================
         // SHARED WITH HashMap — identical names, identical meaning
