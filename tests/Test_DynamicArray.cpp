@@ -7,6 +7,7 @@
 #include "PluSTL/Array/Array.h"
 #include "PluSTL/String/String.h"
 
+#include <type_traits>
 #include <utility>
 
 namespace
@@ -302,4 +303,43 @@ PLU_TEST(DynamicArray_AssignInitializerList)
 
     array = {};
     PLU_CHECK(array.IsEmpty());
+}
+
+PLU_TEST(DynamicArray_ForEachMutatesInOrder)
+{
+    DynamicArray<int> array = {1, 2, 3};
+    DynamicArray<int> visited;
+
+    array.ForEach([&visited](int& value)
+    {
+        visited.PushBack(value);
+        value *= 10;
+    });
+
+    PLU_CHECK(visited == (DynamicArray<int>{1, 2, 3}));
+    PLU_CHECK(array == (DynamicArray<int>{10, 20, 30}));
+}
+
+PLU_TEST(DynamicArray_ForEachOnConstPassesConstReference)
+{
+    const DynamicArray<int> array = {1, 2, 3};
+    int sum = 0;
+
+    array.ForEach([&sum](auto& value)
+    {
+        static_assert(std::is_same_v<decltype(value), const int&>);
+        sum += value;
+    });
+
+    PLU_CHECK_EQ(sum, 6);
+}
+
+PLU_TEST(DynamicArray_ForEachOnEmptyCallsNothing)
+{
+    DynamicArray<int> array;
+    int calls = 0;
+
+    array.ForEach([&calls](int&) { ++calls; });
+
+    PLU_CHECK_EQ(calls, 0);
 }

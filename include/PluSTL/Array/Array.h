@@ -607,6 +607,16 @@ public:
         for (SizeType i = 0; i < mSize; ++i) mData[i] = value;
     }
 
+    template<typename Func>
+    void ForEach(Func&& func) {
+        for (SizeType i = 0; i < mSize; ++i) func(mData[i]);
+    }
+
+    template<typename Func>
+    void ForEach(Func&& func) const {
+        for (SizeType i = 0; i < mSize; ++i) func(static_cast<const T&>(mData[i]));
+    }
+
     // Utility methods - Transformations (return new arrays)
     template<typename Predicate>
     DynamicArray Filter(Predicate pred) const {
